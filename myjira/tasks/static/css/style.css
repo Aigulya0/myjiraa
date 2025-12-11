@@ -1,0 +1,11 @@
+.connectedSortable {
+    min-height: 200px;
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.connectedSortable li {
+    cursor: move;
+    margin-bottom: 5px;
+}

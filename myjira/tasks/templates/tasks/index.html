@@ -1,0 +1,86 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+<h1 class="mb-4 text-center">Kanban Board</h1>
+
+<div class="row g-3">
+    <!-- To Do -->
+    <div class="col-md-4">
+        <h3 class="text-center">To Do</h3>
+        <ul id="todo" class="list-group connectedSortable">
+            {% for task in tasks %}
+                {% if task.status == 'todo' %}
+                <li class="list-group-item mb-2 p-3 shadow-sm rounded bg-light" data-id="{{ task.id }}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'task_detail' task.id %}" class="fw-bold text-decoration-none text-dark">{{ task.title }}</a>
+                        <span class="badge bg-warning text-dark">To Do</span>
+                    </div>
+                    <p class="mt-2 mb-0 text-muted">{{ task.description|truncatechars:100 }}</p>
+                </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- In Progress -->
+    <div class="col-md-4">
+        <h3 class="text-center">In Progress</h3>
+        <ul id="inprogress" class="list-group connectedSortable">
+            {% for task in tasks %}
+                {% if task.status == 'inprogress' %}
+                <li class="list-group-item mb-2 p-3 shadow-sm rounded bg-light" data-id="{{ task.id }}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'task_detail' task.id %}" class="fw-bold text-decoration-none text-dark">{{ task.title }}</a>
+                        <span class="badge bg-info text-dark">In Progress</span>
+                    </div>
+                    <p class="mt-2 mb-0 text-muted">{{ task.description|truncatechars:100 }}</p>
+                </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Done -->
+    <div class="col-md-4">
+        <h3 class="text-center">Done</h3>
+        <ul id="done" class="list-group connectedSortable">
+            {% for task in tasks %}
+                {% if task.status == 'done' %}
+                <li class="list-group-item mb-2 p-3 shadow-sm rounded bg-light" data-id="{{ task.id }}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'task_detail' task.id %}" class="fw-bold text-decoration-none text-dark">{{ task.title }}</a>
+                        <span class="badge bg-success">Done</span>
+                    </div>
+                    <p class="mt-2 mb-0 text-muted">{{ task.description|truncatechars:100 }}</p>
+                </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+function setupSortable(id, status) {
+    new Sortable(document.getElementById(id), {
+        group: 'tasks',
+        animation: 150,
+        onEnd: function (evt) {
+            let taskId = evt.item.dataset.id;
+            fetch('{% url "update_status" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({id: taskId, status: status})
+            });
+        }
+    });
+}
+
+setupSortable('todo', 'todo');
+setupSortable('inprogress', 'inprogress');
+setupSortable('done', 'done');
+</script>
+{% endblock %}
